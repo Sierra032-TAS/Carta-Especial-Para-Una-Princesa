@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- =============================================
+     PÁGINA ROMÁNTICA PARA TAMARA ❤️
+     Para personalizar:
+     - Busca [NOMBRE] para cambiar el nombre
+     - Busca [FECHA_INICIO] para ajustar la fecha de inicio (para el contador)
+     - Busca [FECHA_ESPECIAL] para la fecha del reencuentro
+     - Busca las secciones comentadas para editar mensajes
+============================================= -->
+<title>Para Tamara ❤️</title>
+<style>
+  /* === FUENTES === */
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@300;400;500&display=swap');
+ 
+  /* === VARIABLES DE COLOR Y DISEÑO === */
+  :root {
+    --deep: #0d0608;
+    --wine: #3b0a1a;
+    --rose: #8b2252;
+    --blush: #c4607a;
+    --petal: #e8a0b0;
+    --cream: #fdf0f3;
+    --gold: #c9a96e;
+    --gold-light: #e8d5b0;
+    --white: #fff8fa;
+ 
+    --font-display: 'Cormorant Garamond', Georgia, serif;
+    --font-body: 'Montserrat', sans-serif;
+  }
+ 
+  /* === RESET Y BASE === */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+ 
+  body {
+    background: var(--deep);
+    color: var(--cream);
+    font-family: var(--font-body);
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: default;
+  }
+ 
+  /* ======================================
+     PANTALLA DE BIENVENIDA
+  ====================================== */
+  #welcome {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse at 30% 20%, #4a0e26 0%, #1a0510 40%, #0a0308 100%);
+    overflow: hidden;
+    transition: opacity 1.2s ease, visibility 1.2s ease;
+  }
+ 
+  #welcome.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+ 
+  /* Estrellas de fondo */
+  .stars {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .star {
+    position: absolute;
+    width: 2px; height: 2px;
+    background: var(--gold-light);
+    border-radius: 50%;
+    animation: twinkle var(--d, 3s) ease-in-out infinite;
+    opacity: var(--o, 0.5);
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: var(--o, 0.5); transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.8); }
+  }
+ 
+  /* Corazones flotantes */
+  .floating-hearts-container {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .fh {
+    position: absolute;
+    bottom: -40px;
+    font-size: var(--s, 1.2rem);
+    opacity: 0;
+    animation: floatUp var(--d, 6s) ease-in var(--delay, 0s) infinite;
+    filter: drop-shadow(0 0 6px rgba(196, 96, 122, 0.6));
+  }
+  @keyframes floatUp {
+    0% { opacity: 0; transform: translateY(0) rotate(0deg) scale(0.5); }
+    10% { opacity: 0.8; }
+    90% { opacity: 0.3; }
+    100% { opacity: 0; transform: translateY(-110vh) rotate(30deg) scale(1); }
+  }
+ 
+  /* Línea decorativa */
+  .deco-line {
+    width: 80px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 1.2rem auto;
+  }
+ 
+  .welcome-label {
+    font-family: var(--font-body);
+    font-size: 0.65rem;
+    letter-spacing: 0.35em;
+    color: var(--gold);
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.3s forwards;
+  }
+ 
+  .welcome-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.4rem, 5vw, 2rem);
+    font-style: italic;
+    font-weight: 300;
+    color: var(--cream);
+    text-align: center;
+    max-width: 520px;
+    padding: 0 2rem;
+    line-height: 1.5;
+    opacity: 0;
+    animation: fadeUp 1.2s ease 0.8s forwards;
+  }
+ 
+  .welcome-title em {
+    color: var(--petal);
+    font-style: normal;
+  }
+ 
+  /* Botón entrar */
+  .btn-enter {
+    margin-top: 2.5rem;
+    padding: 0.9rem 2.8rem;
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold-light);
+    font-family: var(--font-body);
+    font-size: 0.72rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    opacity: 0;
+    animation: fadeUp 1s ease 1.5s forwards;
+    transition: color 0.4s;
+  }
+  .btn-enter::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--gold);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+  }
+  .btn-enter:hover::before { transform: scaleX(1); }
+  .btn-enter:hover { color: var(--deep); }
+  .btn-enter span { position: relative; z-index: 1; }
+ 
+  /* ======================================
+     CONTENIDO PRINCIPAL
+  ====================================== */
+  #main {
+    opacity: 0;
+    transition: opacity 1.5s ease;
+  }
+  #main.visible { opacity: 1; }
+ 
+  /* === HERO CON NOMBRE === */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    background: radial-gradient(ellipse at 60% 40%, #3b0a1a 0%, #160410 50%, #0a0308 100%);
+    overflow: hidden;
+  }
+ 
+  /* Fondo con círculos difusos */
+  .hero-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+  }
+  .hero-orb-1 {
+    width: 500px; height: 500px;
+    background: rgba(139, 34, 82, 0.25);
+    top: -100px; right: -100px;
+    animation: drift 12s ease-in-out infinite alternate;
+  }
+  .hero-orb-2 {
+    width: 300px; height: 300px;
+    background: rgba(201, 169, 110, 0.12);
+    bottom: -50px; left: -50px;
+    animation: drift 9s ease-in-out infinite alternate-reverse;
+  }
+  @keyframes drift {
+    from { transform: translate(0, 0); }
+    to { transform: translate(40px, 30px); }
+  }
+ 
+  /* Línea vertical decorativa */
+  .hero-rule {
+    width: 1px; height: 60px;
+    background: linear-gradient(to bottom, transparent, var(--gold));
+    margin-bottom: 1.5rem;
+    animation: growDown 2s ease 0.5s both;
+  }
+  @keyframes growDown { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+ 
+  .hero-eyebrow {
+    font-size: 0.62rem;
+    letter-spacing: 0.5em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 0.8rem;
+    animation: fadeUp 1s ease 0.3s both;
+  }
+ 
+  /* [NOMBRE] — Nombre principal animado */
+  .hero-name {
+    font-family: var(--font-display);
+    font-size: clamp(5rem, 18vw, 13rem);
+    font-weight: 300;
+    font-style: italic;
+    color: transparent;
+    background: linear-gradient(135deg, var(--petal) 0%, var(--gold) 40%, var(--cream) 60%, var(--petal) 100%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    animation: shimmer 6s linear infinite, fadeUp 1.4s ease 0.5s both;
+    background-size: 300% 300%;
+  }
+  @keyframes shimmer {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+ 
+  .hero-subtitle {
+    font-family: var(--font-display);
+    font-size: clamp(1rem, 3vw, 1.5rem);
+    font-style: italic;
+    color: var(--petal);
+    opacity: 0.75;
+    margin-top: 0.5rem;
+    animation: fadeUp 1s ease 0.9s both;
+  }
+ 
+  /* Flecha hacia abajo */
+  .scroll-hint {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    animation: fadeIn 1s ease 2s both;
+  }
+  .scroll-hint span {
+    font-size: 0.58rem;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    text-transform: uppercase;
+    opacity: 0.6;
+  }
+  .scroll-arrow {
+    width: 1px; height: 40px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: arrowPulse 2s ease-in-out infinite;
+  }
+  @keyframes arrowPulse {
+    0%, 100% { transform: scaleY(0.7); opacity: 0.4; }
+    50% { transform: scaleY(1); opacity: 1; }
+  }
+ 
+  /* ======================================
+     SECCIONES COMUNES
+  ====================================== */
+  section {
+    padding: 7rem 1.5rem;
+    max-width: 860px;
+    margin: 0 auto;
+  }
+ 
+  .section-eyebrow {
+    font-size: 0.62rem;
+    letter-spacing: 0.45em;
+    color: var(--gold);
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 0.5rem;
+    text-align: center;
+  }
+ 
+  .section-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.2rem, 7vw, 4rem);
+    font-weight: 300;
+    font-style: italic;
+    color: var(--cream);
+    text-align: center;
+    line-height: 1.1;
+    margin-bottom: 3rem;
+  }
+ 
+  .section-divider {
+    width: 60px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--rose), transparent);
+    margin: 0 auto 3rem;
+  }
+ 
+  /* Animación de entrada por scroll */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .reveal-delay-1 { transition-delay: 0.15s; }
+  .reveal-delay-2 { transition-delay: 0.3s; }
+  .reveal-delay-3 { transition-delay: 0.45s; }
+  .reveal-delay-4 { transition-delay: 0.6s; }
+ 
+  /* ======================================
+     CARTA DE AMOR
+  ====================================== */
+  .letter-section {
+    background: linear-gradient(180deg, #0d0608 0%, #160a10 50%, #0d0608 100%);
+    padding: 7rem 0;
+  }
+ 
+  .letter-wrap {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+ 
+  /* Papel de carta */
+  .letter-paper {
+    background: linear-gradient(160deg, #1c0a12, #120610);
+    border: 1px solid rgba(201, 169, 110, 0.2);
+    border-radius: 2px;
+    padding: clamp(2rem, 6vw, 4rem);
+    position: relative;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.6), inset 0 1px 0 rgba(201,169,110,0.1);
+  }
+ 
+  /* Línea dorada superior */
+  .letter-paper::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+ 
+  .letter-date {
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+    opacity: 0.7;
+  }
+ 
+  .letter-greeting {
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 5vw, 2.4rem);
+    font-style: italic;
+    color: var(--petal);
+    margin-bottom: 2rem;
+    line-height: 1.2;
+  }
+ 
+  /* === CARTA — editar el contenido aquí === */
+  .letter-body {
+    font-family: var(--font-display);
+    font-size: clamp(1.05rem, 2.5vw, 1.25rem);
+    font-weight: 300;
+    color: rgba(253, 240, 243, 0.82);
+    line-height: 1.9;
+  }
+  .letter-body p { margin-bottom: 1.4rem; }
+  .letter-body em { color: var(--petal); font-style: italic; }
+  .letter-body strong { color: var(--gold-light); font-weight: 400; }
+ 
+  .letter-signature {
+    margin-top: 2.5rem;
+    text-align: right;
+  }
+  .letter-signature-line {
+    width: 80px; height: 1px;
+    background: var(--gold);
+    margin-left: auto;
+    margin-bottom: 0.8rem;
+  }
+  .letter-signature span {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-style: italic;
+    color: var(--gold-light);
+  }
+ 
+  /* ======================================
+     CONTADOR DE AMOR
+  ====================================== */
+  .counter-section {
+    text-align: center;
+    background: radial-gradient(ellipse at center, #1f0812 0%, #0a0308 70%);
+    padding: 7rem 1.5rem;
+  }
+ 
+  .counter-grid {
+    display: flex;
+    justify-content: center;
+    gap: clamp(1rem, 4vw, 3rem);
+    flex-wrap: wrap;
+    margin-top: 3rem;
+  }
+ 
+  .counter-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    min-width: 80px;
+  }
+ 
+  .counter-number {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 9vw, 5rem);
+    font-weight: 300;
+    color: var(--petal);
+    line-height: 1;
+    transition: color 0.3s;
+    text-shadow: 0 0 40px rgba(196, 96, 122, 0.4);
+  }
+ 
+  .counter-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    text-transform: uppercase;
+    opacity: 0.7;
+  }
+ 
+  .counter-sep {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 6vw, 3.5rem);
+    color: var(--rose);
+    opacity: 0.4;
+    align-self: center;
+    padding-bottom: 1.2rem;
+  }
+ 
+  .counter-heart {
+    font-size: 1.8rem;
+    margin-top: 2rem;
+    animation: heartbeat 1.4s ease-in-out infinite;
+    filter: drop-shadow(0 0 10px rgba(196,96,122,0.6));
+  }
+  @keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    14% { transform: scale(1.15); }
+    28% { transform: scale(1); }
+    42% { transform: scale(1.1); }
+    70% { transform: scale(1); }
+  }
+ 
+  /* ======================================
+     RECUERDOS ESPECIALES
+  ====================================== */
+  .memories-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+ 
+  .memory-card {
+    background: linear-gradient(145deg, #1a0a12, #110610);
+    border: 1px solid rgba(201,169,110, 0.15);
+    border-radius: 4px;
+    padding: 2rem 1.8rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.4s ease, box-shadow 0.4s ease, border-color 0.4s;
+    cursor: default;
+  }
+ 
+  /* Tarjeta destacada — [FECHA_ESPECIAL] */
+  .memory-card.featured {
+    border-color: rgba(201,169,110, 0.5);
+    background: linear-gradient(145deg, #2a0e1a, #160a12);
+  }
+  .memory-card.featured::before {
+    content: '★';
+    position: absolute;
+    top: 1rem; right: 1.2rem;
+    color: var(--gold);
+    font-size: 0.8rem;
+    opacity: 0.6;
+  }
+ 
+  .memory-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5), 0 0 30px rgba(139,34,82,0.15);
+    border-color: rgba(196, 96, 122, 0.35);
+  }
+ 
+  .memory-card-top {
+    width: 40px; height: 2px;
+    background: linear-gradient(90deg, var(--rose), var(--gold));
+    margin-bottom: 1.5rem;
+  }
+ 
+  .memory-date {
+    font-size: 0.62rem;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 0.8rem;
+  }
+ 
+  .memory-title {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-style: italic;
+    color: var(--cream);
+    margin-bottom: 0.7rem;
+    line-height: 1.3;
+  }
+ 
+  .memory-desc {
+    font-size: 0.8rem;
+    color: rgba(253,240,243,0.55);
+    line-height: 1.7;
+  }
+ 
+  /* ======================================
+     RAZONES PARA AMARTE
+  ====================================== */
+  .reasons-section {
+    background: linear-gradient(180deg, #0a0308 0%, #12060f 100%);
+    padding: 7rem 0;
+  }
+  .reasons-inner {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+  }
+ 
+  .reasons-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.2rem;
+    margin-top: 2rem;
+  }
+ 
+  .reason-card {
+    border: 1px solid rgba(196,96,122,0.18);
+    border-radius: 3px;
+    padding: 2rem 1.6rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+  }
+  .reason-card:hover {
+    transform: translateY(-5px) scale(1.02);
+    box-shadow: 0 15px 40px rgba(139,34,82,0.2);
+  }
+ 
+  /* Fondo sutil en hover */
+  .reason-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, rgba(139,34,82,0.08) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity 0.35s;
+  }
+  .reason-card:hover::after { opacity: 1; }
+ 
+  .reason-icon {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+    display: block;
+    animation: sway 4s ease-in-out infinite;
+  }
+  @keyframes sway {
+    0%, 100% { transform: rotate(-5deg) scale(1); }
+    50% { transform: rotate(5deg) scale(1.08); }
+  }
+ 
+  .reason-title {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-style: italic;
+    color: var(--petal);
+    margin-bottom: 0.6rem;
+  }
+ 
+  .reason-text {
+    font-size: 0.78rem;
+    color: rgba(253,240,243,0.5);
+    line-height: 1.7;
+  }
+ 
+  /* ======================================
+     BOTÓN SORPRESA
+  ====================================== */
+  .surprise-section {
+    text-align: center;
+    padding: 7rem 1.5rem;
+    position: relative;
+  }
+ 
+  .btn-surprise {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 1.1rem 3rem;
+    background: linear-gradient(135deg, var(--rose), var(--blush));
+    border: none;
+    border-radius: 2px;
+    color: var(--white);
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 10px 40px rgba(139,34,82,0.4);
+    transition: transform 0.3s, box-shadow 0.3s;
+    animation: pulseButton 3s ease-in-out infinite;
+  }
+  @keyframes pulseButton {
+    0%, 100% { box-shadow: 0 10px 40px rgba(139,34,82,0.4); }
+    50% { box-shadow: 0 15px 60px rgba(196,96,122,0.6); }
+  }
+  .btn-surprise:hover { transform: translateY(-3px); }
+  .btn-surprise:active { transform: scale(0.97); }
+ 
+  /* Overlay de corazones (sorpresa) */
+  #surprise-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(10,3,8,0.92);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.8s ease, visibility 0.8s;
+    backdrop-filter: blur(4px);
+  }
+  #surprise-overlay.active { opacity: 1; visibility: visible; }
+ 
+  .surprise-hearts-canvas {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+ 
+  .surprise-message {
+    position: relative;
+    text-align: center;
+    padding: 2rem;
+    max-width: 540px;
+    z-index: 1;
+    opacity: 0;
+    transform: scale(0.85);
+    transition: opacity 0.7s ease 0.3s, transform 0.7s ease 0.3s;
+  }
+  #surprise-overlay.active .surprise-message { opacity: 1; transform: scale(1); }
+ 
+  .surprise-icon { font-size: 3rem; animation: heartbeat 1.2s ease-in-out infinite; }
+ 
+  /* === MENSAJE SORPRESA — editar aquí === */
+  .surprise-text {
+    font-family: var(--font-display);
+    font-size: clamp(1.3rem, 4vw, 2rem);
+    font-style: italic;
+    color: var(--cream);
+    line-height: 1.7;
+    margin: 1.5rem 0;
+  }
+  .surprise-text em { color: var(--petal); font-style: normal; }
+ 
+  .btn-close-surprise {
+    margin-top: 1.5rem;
+    padding: 0.7rem 2rem;
+    background: transparent;
+    border: 1px solid rgba(201,169,110,0.4);
+    color: var(--gold-light);
+    font-family: var(--font-body);
+    font-size: 0.68rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.3s, color 0.3s;
+  }
+  .btn-close-surprise:hover { background: var(--gold); color: var(--deep); }
+ 
+  /* Corazones caídos (canvas) se dibujan con JS */
+ 
+  /* ======================================
+     FINAL
+  ====================================== */
+  .final-section {
+    min-height: 70vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 7rem 2rem;
+    background: radial-gradient(ellipse at center bottom, #2a0a18 0%, #0a0308 60%);
+    position: relative;
+    overflow: hidden;
+  }
+ 
+  .final-section::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold) 30%, var(--rose) 70%, transparent);
+  }
+ 
+  /* === MENSAJE FINAL — editar aquí === */
+  .final-message {
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 5.5vw, 3.2rem);
+    font-weight: 300;
+    color: var(--cream);
+    line-height: 1.5;
+    max-width: 700px;
+    position: relative;
+    z-index: 1;
+  }
+ 
+  .final-message .name-highlight {
+    font-style: italic;
+    background: linear-gradient(135deg, var(--petal), var(--gold));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+ 
+  .final-message .love-line {
+    display: block;
+    font-size: clamp(1.1rem, 3vw, 1.6rem);
+    color: rgba(253,240,243,0.65);
+    margin-top: 1.2rem;
+    font-style: italic;
+  }
+ 
+  .final-heart {
+    font-size: clamp(2.5rem, 8vw, 4rem);
+    margin-top: 2rem;
+    animation: heartbeat 1.5s ease-in-out infinite;
+    filter: drop-shadow(0 0 20px rgba(196,96,122,0.5));
+  }
+ 
+  /* Partículas de fondo en el final */
+  .final-particles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+ 
+  /* ======================================
+     UTILIDADES
+  ====================================== */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(25px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+ 
+  /* Separador entre secciones */
+  .wave-divider {
+    height: 80px;
+    background: inherit;
+    position: relative;
+  }
+ 
+  /* === RESPONSIVE === */
+  @media (max-width: 600px) {
+    section { padding: 5rem 1.2rem; }
+    .counter-grid { gap: 0.8rem; }
+    .counter-sep { display: none; }
+    .memories-grid { grid-template-columns: 1fr; }
+    .reasons-grid { grid-template-columns: 1fr 1fr; }
+    .letter-paper { padding: 1.8rem 1.4rem; }
+  }
+  @media (max-width: 400px) {
+    .reasons-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+ 
+<!-- ==========================================
+     PANTALLA DE BIENVENIDA
+     Editar: mensaje en .welcome-title
+========================================== -->
+<div id="welcome">
+  <!-- Estrellas (generadas por JS) -->
+  <div class="stars" id="stars"></div>
+ 
+  <!-- Corazones flotantes (generados por JS) -->
+  <div class="floating-hearts-container" id="floatingHearts"></div>
+ 
+  <div class="welcome-label">Una experiencia creada con amor</div>
+ 
+  <div class="deco-line"></div>
+ 
+  <!-- [MENSAJE BIENVENIDA] — editar aquí -->
+  <div class="welcome-title">
+    Para la mujer que ha marcado<br>mi vida durante estos
+    <em>5 años</em> ❤️
+  </div>
+ 
+  <div class="deco-line"></div>
+ 
+  <button class="btn-enter" onclick="enterExperience()">
+    <span>Entrar &nbsp;✦</span>
+  </button>
+</div>
+ 
+<!-- ==========================================
+     CONTENIDO PRINCIPAL
+========================================== -->
+<div id="main">
+ 
+  <!-- === HERO: NOMBRE === -->
+  <div class="hero">
+    <div class="hero-orb hero-orb-1"></div>
+    <div class="hero-orb hero-orb-2"></div>
+ 
+    <div class="hero-rule"></div>
+    <div class="hero-eyebrow">Con todo mi amor</div>
+ 
+    <!-- [NOMBRE] — cambiar aquí -->
+    <h1 class="hero-name">Tamara</h1>
+ 
+    <div class="hero-subtitle">cinco años a tu lado</div>
+ 
+    <div class="scroll-hint">
+      <span>Continúa</span>
+      <div class="scroll-arrow"></div>
+    </div>
+  </div>
+ 
+  <!-- === CARTA DE AMOR === -->
+  <div class="letter-section">
+    <div class="letter-wrap">
+      <span class="section-eyebrow reveal">Una carta para ti</span>
+      <h2 class="section-title reveal reveal-delay-1">Palabras del corazón</h2>
+ 
+      <!-- [CARTA] — editar el contenido de la carta aquí -->
+      <div class="letter-paper reveal reveal-delay-2">
+        <div class="letter-date">Junio, 2025</div>
+ 
+        <div class="letter-greeting">Mi querida Tamara,</div>
+ 
+        <div class="letter-body">
+          <p>
+            Cinco años. Cuando lo pienso, no puedo evitar sonreír. <em>Cinco años de risas, de silencios cómodos, de aprender a conocernos en cada nueva versión del otro</em>. Cinco años que han pasado demasiado rápido y, al mismo tiempo, han construido algo tan grande que ya no recuerdo cómo era el mundo antes de ti.
+          </p>
+          <p>
+            Hay un día que guardo en un lugar muy especial de mi memoria: <strong>el 31 de mayo</strong>. El día en que volvimos a hablar. Podría haber sido un día cualquiera, pero se convirtió en el día en que algo dentro de mí volvió a encenderse. Como si el universo hubiera decidido darnos una segunda oportunidad, y yo quiero que sepas que <em>estoy infinitamente agradecido por eso</em>.
+          </p>
+          <p>
+            Cada recuerdo que hemos construido juntos es un tesoro. Las conversaciones hasta las madrugadas, los planes que se convirtieron en realidad, los momentos difíciles que superamos tomados de la mano. Cada instante contigo me ha enseñado algo: que el amor no es un destino, sino un camino que se recorre juntos, <em>día a día, con paciencia y con ganas</em>.
+          </p>
+          <p>
+            Quiero seguir construyendo contigo. Quiero más recuerdos, más momentos que nos hagan reír años después, más aventuras y más noches tranquilas en las que simplemente estar sea suficiente. <strong>Quiero seguir eligiéndote</strong>.
+          </p>
+          <p>
+            Gracias por ser quien eres. Gracias por todo lo que has traído a mi vida sin siquiera darte cuenta.
+          </p>
+        </div>
+ 
+        <div class="letter-signature">
+          <div class="letter-signature-line"></div>
+          <span>Con todo mi amor ❤️</span>
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- === CONTADOR DE AMOR === -->
+  <!-- [FECHA_INICIO] — cambiar la fecha de inicio del contador en el JS al final del archivo -->
+  <div class="counter-section">
+    <span class="section-eyebrow reveal">Llevamos juntos</span>
+    <h2 class="section-title reveal reveal-delay-1">Nuestro tiempo</h2>
+    <div class="section-divider reveal reveal-delay-1"></div>
+ 
+    <div class="counter-grid reveal reveal-delay-2">
+      <div class="counter-item">
+        <div class="counter-number" id="cnt-years">0</div>
+        <div class="counter-label">Años</div>
+      </div>
+      <div class="counter-sep">·</div>
+      <div class="counter-item">
+        <div class="counter-number" id="cnt-months">0</div>
+        <div class="counter-label">Meses</div>
+      </div>
+      <div class="counter-sep">·</div>
+      <div class="counter-item">
+        <div class="counter-number" id="cnt-days">0</div>
+        <div class="counter-label">Días</div>
+      </div>
+      <div class="counter-sep">·</div>
+      <div class="counter-item">
+        <div class="counter-number" id="cnt-hours">0</div>
+        <div class="counter-label">Horas</div>
+      </div>
+      <div class="counter-sep">·</div>
+      <div class="counter-item">
+        <div class="counter-number" id="cnt-minutes">0</div>
+        <div class="counter-label">Minutos</div>
+      </div>
+      <div class="counter-sep">·</div>
+      <div class="counter-item">
+        <div class="counter-number" id="cnt-seconds">0</div>
+        <div class="counter-label">Segundos</div>
+      </div>
+    </div>
+ 
+    <div class="counter-heart">❤️</div>
+  </div>
+ 
+  <!-- === RECUERDOS ESPECIALES === -->
+  <!-- [RECUERDOS] — editar o agregar tarjetas aquí -->
+  <section>
+    <span class="section-eyebrow reveal">Lo que guardo contigo</span>
+    <h2 class="section-title reveal reveal-delay-1">Recuerdos especiales</h2>
+ 
+    <div class="memories-grid">
+ 
+      <!-- Tarjeta destacada: 31 de mayo [FECHA_ESPECIAL] -->
+      <div class="memory-card featured reveal reveal-delay-1">
+        <div class="memory-card-top"></div>
+        <div class="memory-date">31 de Mayo ❤️</div>
+        <div class="memory-title">El día que volvimos</div>
+        <div class="memory-desc">
+          El día en que volvimos a hablar y algo volvió a encenderse entre nosotros. Un día que cambió todo sin que lo supiéramos todavía.
+        </div>
+      </div>
+ 
+      <div class="memory-card reveal reveal-delay-2">
+        <div class="memory-card-top"></div>
+        <div class="memory-date">5 años de historia</div>
+        <div class="memory-title">Cada día contigo</div>
+        <div class="memory-desc">
+          Cinco años de aprendizajes, de crecer juntos y de descubrir que el amor también es constancia y elección diaria.
+        </div>
+      </div>
+ 
+      <div class="memory-card reveal reveal-delay-3">
+        <div class="memory-card-top"></div>
+        <div class="memory-date">Siempre</div>
+        <div class="memory-title">Los momentos difíciles</div>
+        <div class="memory-desc">
+          Todo lo que hemos superado juntos nos ha hecho más fuertes. Contigo, los momentos difíciles también se convirtieron en recuerdos que atesorar.
+        </div>
+      </div>
+ 
+      <div class="memory-card reveal reveal-delay-4">
+        <div class="memory-card-top"></div>
+        <div class="memory-date">Todos los días</div>
+        <div class="memory-title">Las risas y los planes</div>
+        <div class="memory-desc">
+          Las conversaciones que se extendieron hasta tarde, los planes que soñamos juntos, las pequeñas aventuras que se convirtieron en las mejores historias.
+        </div>
+      </div>
+ 
+    </div>
+  </section>
+ 
+  <!-- === RAZONES PARA AMARTE === -->
+  <!-- [RAZONES] — editar o agregar tarjetas aquí -->
+  <div class="reasons-section">
+    <div class="reasons-inner">
+      <span class="section-eyebrow reveal">Por infinitas razones</span>
+      <h2 class="section-title reveal reveal-delay-1">Por qué te amo</h2>
+      <div class="section-divider reveal reveal-delay-1"></div>
+ 
+      <div class="reasons-grid">
+ 
+        <div class="reason-card reveal">
+          <span class="reason-icon">🌸</span>
+          <div class="reason-title">Tu forma de sonreír</div>
+          <div class="reason-text">Hay una sonrisa tuya que podría detener el tiempo. Siempre lo hará.</div>
+        </div>
+ 
+        <div class="reason-card reveal reveal-delay-1">
+          <span class="reason-icon">🤝</span>
+          <div class="reason-title">Tu manera de apoyarme</div>
+          <div class="reason-text">Has estado ahí cuando más lo necesitaba, con palabras y con presencia.</div>
+        </div>
+ 
+        <div class="reason-card reveal reveal-delay-2">
+          <span class="reason-icon">✨</span>
+          <div class="reason-title">Los momentos que compartimos</div>
+          <div class="reason-text">Cada instante juntos, grande o pequeño, suma a la historia más bonita que tengo.</div>
+        </div>
+ 
+        <div class="reason-card reveal reveal-delay-3">
+          <span class="reason-icon">🌊</span>
+          <div class="reason-title">Todo lo que hemos superado</div>
+          <div class="reason-text">Porque enfrentar tormentas contigo me enseñó que juntos somos más fuertes.</div>
+        </div>
+ 
+        <div class="reason-card reveal reveal-delay-4">
+          <span class="reason-icon">💫</span>
+          <div class="reason-title">La persona que eres</div>
+          <div class="reason-text">Tu esencia, tu forma de ver el mundo, tu corazón. Todo eso eres tú.</div>
+        </div>
+ 
+        <div class="reason-card reveal reveal-delay-4">
+          <span class="reason-icon">🌹</span>
+          <div class="reason-title">Por volver aquel 31 de mayo</div>
+          <div class="reason-text">Porque ese día tomaste la decisión más importante de los últimos 5 años. Gracias.</div>
+        </div>
+ 
+      </div>
+    </div>
+  </div>
+ 
+  <!-- === BOTÓN SORPRESA === -->
+  <!-- [SORPRESA] — editar mensaje en #surprise-overlay -->
+  <div class="surprise-section">
+    <span class="section-eyebrow reveal">Hay algo más para ti</span>
+    <h2 class="section-title reveal reveal-delay-1" style="margin-bottom:2.5rem;">Un último detalle</h2>
+    <button class="btn-surprise reveal reveal-delay-2" onclick="activateSurprise()">
+      <span>❤️</span>
+      <span>Haz clic aquí, Tamara</span>
+    </button>
+  </div>
+ 
+  <!-- === MENSAJE FINAL === -->
+  <!-- [FINAL] — editar el mensaje aquí -->
+  <div class="final-section">
+    <div class="final-particles" id="finalParticles"></div>
+ 
+    <div class="final-message reveal">
+      <span class="name-highlight">Tamara,</span> gracias por formar parte de mi historia.
+      <span class="love-line">Te elegiría una y otra vez.</span>
+      <span class="love-line" style="color:rgba(232,160,176,0.8);">Feliz jueves, mi amor. ❤️</span>
+    </div>
+ 
+    <div class="final-heart reveal reveal-delay-2">❤️</div>
+  </div>
+ 
+</div>
+<!-- fin #main -->
+ 
+<!-- ==========================================
+     OVERLAY SORPRESA
+     [SORPRESA] — editar el mensaje aquí
+========================================== -->
+<div id="surprise-overlay">
+  <canvas class="surprise-hearts-canvas" id="surpriseCanvas"></canvas>
+  <div class="surprise-message">
+    <div class="surprise-icon">❤️</div>
+    <div class="surprise-text">
+      Gracias por estos <em>5 años</em>.<br>
+      Gracias por volver aquel <em>31 de mayo</em>.<br>
+      Gracias por ser <em>tú</em>.
+    </div>
+    <button class="btn-close-surprise" onclick="closeSurprise()">
+      Guardar en mi corazón ✦
+    </button>
+  </div>
+</div>
+ 
+<!-- ==========================================
+     JAVASCRIPT
+     CONFIGURACIÓN EDITABLE:
+     - START_DATE: fecha de inicio de la relación
+     - Los corazones y animaciones son automáticas
+========================================== -->
+<script>
+  /* ==========================================
+     CONFIGURACIÓN
+     [FECHA_INICIO] — cambiar esta fecha
+  ========================================== */
+  // Fecha de inicio de la relación (año, mes-1, día)
+  const START_DATE = new Date(2022, 6, 3) ; // ← CAMBIAR: new Date(año, mes-1, día)
+  // Ejemplo: 15 de febrero de 2020 → new Date(2020, 1, 15)
+ 
+  /* ==========================================
+     PANTALLA DE BIENVENIDA
+  ========================================== */
+ 
+  // Generar estrellas
+  (function createStars() {
+    const container = document.getElementById('stars');
+    for (let i = 0; i < 120; i++) {
+      const s = document.createElement('div');
+      s.className = 'star';
+      s.style.cssText = `
+        left: ${Math.random() * 100}%;
+        top: ${Math.random() * 100}%;
+        --d: ${2 + Math.random() * 4}s;
+        --o: ${0.2 + Math.random() * 0.6};
+        width: ${1 + Math.random() * 2}px;
+        height: ${1 + Math.random() * 2}px;
+        animation-delay: ${Math.random() * 4}s;
+      `;
+      container.appendChild(s);
+    }
+  })();
+ 
+  // Generar corazones flotantes en bienvenida
+  (function createFloatingHearts() {
+    const container = document.getElementById('floatingHearts');
+    const hearts = ['❤️','💕','💗','💓','💖','♥'];
+    for (let i = 0; i < 18; i++) {
+      const h = document.createElement('div');
+      h.className = 'fh';
+      h.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+      h.style.cssText = `
+        left: ${Math.random() * 100}%;
+        --s: ${0.8 + Math.random() * 1.4}rem;
+        --d: ${5 + Math.random() * 7}s;
+        --delay: ${Math.random() * 8}s;
+      `;
+      container.appendChild(h);
+    }
+  })();
+ 
+  // Entrar a la experiencia
+  function enterExperience() {
+    const welcome = document.getElementById('welcome');
+    const main = document.getElementById('main');
+    welcome.classList.add('hidden');
+    setTimeout(() => {
+      main.classList.add('visible');
+      initReveal();
+      startCounter();
+    }, 400);
+  }
+ 
+  /* ==========================================
+     ANIMACIÓN SCROLL (REVEAL)
+  ========================================== */
+  function initReveal() {
+    const elements = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          observer.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    elements.forEach(el => observer.observe(el));
+  }
+ 
+  /* ==========================================
+     CONTADOR DE AMOR
+  ========================================== */
+  function startCounter() {
+    function update() {
+      const now = new Date();
+      const diff = now - START_DATE;
+ 
+      // Calcular componentes
+      const totalSec = Math.floor(diff / 1000);
+      const seconds = totalSec % 60;
+      const totalMin = Math.floor(totalSec / 60);
+      const minutes = totalMin % 60;
+      const totalHours = Math.floor(totalMin / 60);
+      const hours = totalHours % 24;
+      const totalDays = Math.floor(totalHours / 24);
+ 
+      // Años y meses exactos
+      const startY = START_DATE.getFullYear(), startM = START_DATE.getMonth(), startD = START_DATE.getDate();
+      const nowY = now.getFullYear(), nowM = now.getMonth(), nowD = now.getDate();
+ 
+      let years = nowY - startY;
+      let months = nowM - startM;
+      if (nowD < startD) months--;
+      if (months < 0) { years--; months += 12; }
+ 
+      // Días restantes del mes
+      const tempDate = new Date(startY + years, startM + months, startD);
+      const days = Math.floor((now - tempDate) / (1000 * 60 * 60 * 24));
+ 
+      // Actualizar DOM con animación de número
+      setNum('cnt-years', years);
+      setNum('cnt-months', months);
+      setNum('cnt-days', days);
+      setNum('cnt-hours', hours);
+      setNum('cnt-minutes', minutes);
+      setNum('cnt-seconds', seconds);
+    }
+ 
+    function setNum(id, val) {
+      const el = document.getElementById(id);
+      if (el && el.textContent != val) {
+        el.style.transform = 'scale(1.15)';
+        el.style.color = 'var(--petal)';
+        setTimeout(() => { el.style.transform = ''; el.style.color = ''; }, 200);
+        el.textContent = val;
+      }
+    }
+ 
+    update();
+    setInterval(update, 1000);
+  }
+ 
+  /* ==========================================
+     SORPRESA: LLUVIA DE CORAZONES
+  ========================================== */
+  let surpriseActive = false;
+  let animFrame;
+ 
+  function activateSurprise() {
+    if (surpriseActive) return;
+    surpriseActive = true;
+ 
+    const overlay = document.getElementById('surprise-overlay');
+    const canvas = document.getElementById('surpriseCanvas');
+    const ctx = canvas.getContext('2d');
+ 
+    // Tamaño canvas
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+ 
+    overlay.classList.add('active');
+ 
+    // Crear partículas de corazón
+    const particles = [];
+    const heartChars = ['❤','♥','💕','💗','💖','❣'];
+ 
+    for (let i = 0; i < 80; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: -40 - Math.random() * canvas.height,
+        size: 12 + Math.random() * 24,
+        speed: 1.5 + Math.random() * 3,
+        opacity: 0.6 + Math.random() * 0.4,
+        swing: Math.random() * 3 - 1.5,
+        swingSpeed: 0.02 + Math.random() * 0.03,
+        swingOffset: Math.random() * Math.PI * 2,
+        char: heartChars[Math.floor(Math.random() * heartChars.length)],
+        hue: 330 + Math.random() * 40,
+        rotation: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 0.05,
+        t: 0
+      });
+    }
+ 
+    function drawFrame() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => {
+        p.t += 0.016;
+        p.y += p.speed;
+        p.x += Math.sin(p.t * p.swingSpeed * 60 + p.swingOffset) * 0.8;
+        p.rotation += p.rotSpeed;
+ 
+        ctx.save();
+        ctx.globalAlpha = p.opacity * Math.max(0, 1 - p.y / canvas.height);
+        ctx.font = `${p.size}px serif`;
+        ctx.fillStyle = `hsl(${p.hue}, 80%, 65%)`;
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rotation);
+        ctx.fillText(p.char, -p.size / 2, p.size / 2);
+        ctx.restore();
+ 
+        // Reiniciar si sale de la pantalla
+        if (p.y > canvas.height + 40) {
+          p.y = -40;
+          p.x = Math.random() * canvas.width;
+        }
+      });
+ 
+      if (surpriseActive) animFrame = requestAnimationFrame(drawFrame);
+    }
+ 
+    drawFrame();
+  }
+ 
+  function closeSurprise() {
+    surpriseActive = false;
+    cancelAnimationFrame(animFrame);
+    document.getElementById('surprise-overlay').classList.remove('active');
+  }
+ 
+  // Cerrar con ESC
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && surpriseActive) closeSurprise();
+  });
+ 
+  // Ajustar canvas en resize
+  window.addEventListener('resize', () => {
+    const canvas = document.getElementById('surpriseCanvas');
+    if (canvas) { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+  });
+ 
+  /* ==========================================
+     PARTÍCULAS SUAVES EN SECCIÓN FINAL
+  ========================================== */
+  (function initFinalParticles() {
+    const container = document.getElementById('finalParticles');
+    if (!container) return;
+    for (let i = 0; i < 14; i++) {
+      const p = document.createElement('div');
+      const size = 4 + Math.random() * 6;
+      p.style.cssText = `
+        position:absolute;
+        width:${size}px; height:${size}px;
+        border-radius:50%;
+        background:rgba(196,96,122,${0.08 + Math.random() * 0.12});
+        left:${Math.random()*100}%;
+        top:${Math.random()*100}%;
+        animation: drift ${8+Math.random()*6}s ease-in-out ${Math.random()*5}s infinite alternate;
+        pointer-events:none;
+      `;
+      container.appendChild(p);
+    }
+  })();
+</script>
+</body>
+</html>
